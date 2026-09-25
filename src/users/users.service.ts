@@ -10,6 +10,7 @@ type UserPreview = Pick<
   | 'access_token'
   | 'refresh_token'
   | 'password_hash'
+  | 'id'
 >;
 
 @Injectable()
@@ -24,6 +25,7 @@ export class UsersService {
         'access_token',
         'refresh_token',
         'password_hash',
+        'id',
       ])
       .where('email', '=', email)
       .executeTakeFirst();
