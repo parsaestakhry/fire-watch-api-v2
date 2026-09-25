@@ -4,7 +4,12 @@ import { db } from '../db/database.js';
 
 type UserPreview = Pick<
   User,
-  'first_name' | 'last_name' | 'email' | 'access_token' | 'refresh_token'
+  | 'first_name'
+  | 'last_name'
+  | 'email'
+  | 'access_token'
+  | 'refresh_token'
+  | 'password_hash'
 >;
 
 @Injectable()
@@ -18,6 +23,7 @@ export class UsersService {
         'email',
         'access_token',
         'refresh_token',
+        'password_hash',
       ])
       .where('email', '=', email)
       .executeTakeFirst();
