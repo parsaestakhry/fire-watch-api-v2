@@ -14,7 +14,6 @@ import { jwtConstants } from './constants.js';
       global: true,
       secret: jwtConstants.secret,
       signOptions: { expiresIn: '60s' },
-      
     }),
   ],
 })
