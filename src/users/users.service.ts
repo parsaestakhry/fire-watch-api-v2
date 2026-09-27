@@ -40,6 +40,22 @@ export class UsersService {
       .executeTakeFirst() as Promise<UserPreview | undefined>;
   }
 
+  async findById(id: number): Promise<UserPreview | undefined> {
+    return db
+      .selectFrom('user')
+      .select([
+        'first_name',
+        'last_name',
+        'email',
+        'access_token',
+        'refresh_token',
+        'password_hash',
+        'id',
+      ])
+      .where('id', '=', id)
+      .executeTakeFirst() as Promise<UserPreview | undefined>;
+  }
+
   async registerUser(dto: UserRegister) {
     return db
       .insertInto('user')

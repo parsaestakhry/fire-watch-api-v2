@@ -1,5 +1,6 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
+import { RefreshTokenDTO } from './dto/refresh-token.dto.js';
 import type { SignInDTO } from './dto/sign-in.dto.js';
 import { RegisterDTO } from './dto/register.dto.js';
 
@@ -22,5 +23,11 @@ export class AuthController {
       last_name: registerDTO.last_name,
       password: registerDTO.password,
     });
+  }
+
+  @HttpCode(HttpStatus.OK)
+  @Post('refresh')
+  refresh(@Body() refreshTokenDTO: RefreshTokenDTO) {
+    return this.authService.refresh(refreshTokenDTO.refresh_token);
   }
 }
