@@ -13,6 +13,15 @@ type UserPreview = Pick<
   | 'id'
 >;
 
+type UserRegister = {
+  email: string;
+  first_name: string;
+  last_name: string;
+  password_hash: string;
+  access_token: string;
+  refresh_token: string;
+};
+
 @Injectable()
 export class UsersService {
   async findOne(email: string): Promise<UserPreview | undefined> {
@@ -28,6 +37,23 @@ export class UsersService {
         'id',
       ])
       .where('email', '=', email)
-      .executeTakeFirst();
+      .executeTakeFirst() as Promise<UserPreview | undefined>;
+  }
+
+  async registerUser(dto: UserRegister) {
+    return db
+      .insertInto('user')
+      .values({
+        access_token: dto.access_token,
+        email: dto.email,
+        first_name: dto.first_name,
+        last_name: dto.last_name,
+        password_hash: dto.password_hash,
+        refresh_token: dto.refresh_token,
+        updatedAt: new Date(),
+        createdAt: new Date(),
+      })
+      .returningAll()
+      .executeTakeFirstOrThrow();
   }
 }

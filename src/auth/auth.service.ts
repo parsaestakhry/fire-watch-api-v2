@@ -1,6 +1,13 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  InternalServerErrorException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { UsersService } from '../users/users.service.js';
 import { JwtService } from '@nestjs/jwt';
+import { RegisterDTO } from './dto/register.dto.js';
+import bcrypt from 'bcrypt';
 
 @Injectable()
 export class AuthService {
@@ -24,6 +31,25 @@ export class AuthService {
     };
   }
 
+  async register(dto: RegisterDTO) {
+    const existing = await this.usersService.findOne(dto.email);
 
-  async register() {}
+    if (existing) throw new ConflictException('Email already in use.');
+
+    const hashed_password = await bcrypt.hash(dto.password, 10);
+
+    const user = await this.usersService.registerUser({
+      email: dto.email,
+      first_name: dto.first_name,
+      last_name: dto.last_name,
+      password_hash: hashed_password,
+      access_token: '',
+      refresh_token: ''
+    });
+
+    if (!user) {
+      throw new InternalServerErrorException('User registeration failed');
+    }
+    return user;
+  }
 }
