@@ -12,14 +12,14 @@ export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
 export interface User {
-  access_token: string;
+  access_token: string | null;
   createdAt: Generated<Timestamp>;
   email: string;
   first_name: string;
   id: Generated<number>;
   last_name: string;
   password_hash: string;
-  refresh_token: string;
+  refresh_token: string | null;
   updatedAt: Timestamp;
 }
 
