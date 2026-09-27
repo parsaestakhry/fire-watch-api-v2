@@ -8,6 +8,7 @@ import { UsersService } from '../users/users.service.js';
 import { JwtService } from '@nestjs/jwt';
 import { RegisterDTO } from './dto/register.dto.js';
 import bcrypt from 'bcrypt';
+import { db } from '../db/database.js';
 
 @Injectable()
 export class AuthService {
@@ -18,7 +19,8 @@ export class AuthService {
 
   async signIn(email: string, pass: string): Promise<{ access_token: string }> {
     const user = await this.usersService.findOne(email);
-    if (user?.password_hash !== pass) {
+
+    if (!user || !(await bcrypt.compare(pass, user.password_hash))) {
       throw new UnauthorizedException();
     }
 
@@ -26,8 +28,16 @@ export class AuthService {
 
     // jwt generated will be returned here instead of the user object
 
+    const token = await this.jwtService.signAsync(payload);
+
+    await db
+      .updateTable('user')
+      .set({ access_token: token })
+      .where('email', '=', email)
+      .execute();
+
     return {
-      access_token: await this.jwtService.signAsync(payload),
+      access_token: token,
     };
   }
 
@@ -44,7 +54,7 @@ export class AuthService {
       last_name: dto.last_name,
       password_hash: hashed_password,
       access_token: '',
-      refresh_token: ''
+      refresh_token: '',
     });
 
     if (!user) {
