@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { User } from './types/User.js';
 import { db } from '../db/database.js';
+import { JwtService } from '@nestjs/jwt';
 
 type UserPreview = Pick<
   User,
@@ -24,6 +25,7 @@ type UserRegister = {
 
 @Injectable()
 export class UsersService {
+  constructor(private jwtService: JwtService) {}
   async findOne(email: string): Promise<UserPreview | undefined> {
     return db
       .selectFrom('user')
@@ -71,5 +73,16 @@ export class UsersService {
       })
       .returningAll()
       .executeTakeFirstOrThrow();
+  }
+
+  async verifyUser(token: string) {
+    try {
+      // 💡 Here the JWT secret key that's used for verifying the payload
+      // is the key that was passed in the JwtModule
+      const payload = await this.jwtService.verifyAsync(token);
+      return payload;
+    } catch {
+      throw new UnauthorizedException();
+    }
   }
 }
