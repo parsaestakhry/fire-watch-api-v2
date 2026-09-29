@@ -41,7 +41,7 @@ export class UploadsController {
     return await this.uploadsService.createUpload(data, file);
   }
 
-  @Get('login')
+  @Get('get-uploads')
   @UseGuards(AuthGuard)
   async getUserUploads(@Query('id') id: string) {
     return await this.uploadsService.getUserUploads(Number(id));
