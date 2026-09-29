@@ -81,7 +81,7 @@ export class UsersService {
       if (payload) {
         return db
           .selectFrom('user')
-          .select(['first_name', 'last_name', 'email'])
+          .select(['first_name', 'last_name', 'email', "id"])
           .where('email', '=', payload['email'])
           .executeTakeFirst();
       }
