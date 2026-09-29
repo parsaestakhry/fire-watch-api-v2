@@ -77,10 +77,14 @@ export class UsersService {
 
   async verifyUser(token: string) {
     try {
-      // 💡 Here the JWT secret key that's used for verifying the payload
-      // is the key that was passed in the JwtModule
       const payload = await this.jwtService.verifyAsync(token);
-      return payload;
+      if (payload) {
+        return db
+          .selectFrom('user')
+          .select(['first_name', 'last_name', 'email'])
+          .where('email', '=', payload['email'])
+          .executeTakeFirst();
+      }
     } catch {
       throw new UnauthorizedException();
     }
