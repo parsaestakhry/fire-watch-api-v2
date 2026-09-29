@@ -9,12 +9,16 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Multer } from 'multer';
+import type { CreateUploadDTO } from './dto/create-upload.dto.js';
+import { UploadsService } from './uploads.service.js';
 
 @Controller('uploads')
 export class UploadsController {
+  constructor(private readonly uploadsService: UploadsService) {}
+
   @Post('upload')
   @UseInterceptors(FileInterceptor('file'))
-  uploadFile(
+  async uploadFile(
     @UploadedFile(
       new ParseFilePipe({
         validators: [
@@ -24,7 +28,8 @@ export class UploadsController {
       }),
     )
     file: Multer,
+    data: CreateUploadDTO,
   ) {
-    console.log(file);
+    return await this.uploadsService.createUpload(data, file);
   }
 }
