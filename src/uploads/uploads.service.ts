@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { CreateUploadDTO } from './dto/create-upload.dto.js';
-import type { Multer } from 'multer';
 
 @Injectable()
 export class UploadsService {

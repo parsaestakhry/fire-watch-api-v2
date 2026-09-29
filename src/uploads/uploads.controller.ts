@@ -6,12 +6,14 @@ import {
   ParseFilePipe,
   Post,
   UploadedFile,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { CreateUploadDTO } from './dto/create-upload.dto.js';
 import { UploadsService } from './uploads.service.js';
 import type { Multer } from 'multer';
+import { AuthGuard } from '../auth/auth.guard.js';
 
 const MAX_SIZE = 100 * 1024 * 1024; // 10 MB
 
@@ -20,6 +22,7 @@ export class UploadsController {
   constructor(private readonly uploadsService: UploadsService) {}
 
   @Post('upload')
+  @UseGuards(AuthGuard)
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_SIZE } }))
   async uploadFile(
     @UploadedFile(
