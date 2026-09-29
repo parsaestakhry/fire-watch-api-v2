@@ -112,7 +112,7 @@ export class AuthService {
   ): Promise<AuthTokens> {
     const access_token = await this.jwtService.signAsync(
       { sub: userId, email, tokenType: 'access' },
-      { expiresIn: '15m' },
+      { expiresIn: '30d' }, 
     );
     const refresh_token = await this.jwtService.signAsync(
       { sub: userId, email, tokenType: 'refresh' },
