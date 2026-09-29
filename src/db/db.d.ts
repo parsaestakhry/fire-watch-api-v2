@@ -12,6 +12,7 @@ export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
 export interface Uploads {
+  created_at: Timestamp;
   id: Generated<number>;
   upload_name: string;
   upload_path: string;

@@ -18,6 +18,7 @@ export class UploadsService {
         upload_name: fileName,
         upload_path: uploadPath,
         user_id: Number(dto.user_id),
+        created_at: new Date(),
       })
       .returningAll()
       .executeTakeFirstOrThrow();
