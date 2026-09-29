@@ -33,10 +33,11 @@ export class UploadsService {
   }
 
   async getUserUploads(user_id: number) {
-    const results = (await db
+    const results = await db
       .selectFrom('uploads')
+      .selectAll()
       .where('user_id', '=', user_id)
-      .execute()) as unknown as UploadDTO;
+      .execute();
 
     return results;
   }
