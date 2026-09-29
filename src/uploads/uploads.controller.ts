@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   FileTypeValidator,
   MaxFileSizeValidator,
@@ -8,27 +9,29 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import type { Multer } from 'multer';
 import type { CreateUploadDTO } from './dto/create-upload.dto.js';
 import { UploadsService } from './uploads.service.js';
+import type { Multer } from 'multer';
+
+const MAX_SIZE = 100 * 1024 * 1024; // 10 MB
 
 @Controller('uploads')
 export class UploadsController {
   constructor(private readonly uploadsService: UploadsService) {}
 
   @Post('upload')
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_SIZE } }))
   async uploadFile(
     @UploadedFile(
       new ParseFilePipe({
         validators: [
-          new MaxFileSizeValidator({ maxSize: 1000 }),
-          new FileTypeValidator({ fileType: 'video/mp4' }),
+          new MaxFileSizeValidator({ maxSize: MAX_SIZE }),
+          new FileTypeValidator({ fileType: /^video\// }),
         ],
       }),
     )
-    file: Multer,
-    data: CreateUploadDTO,
+    file: Express.Multer.File,
+    @Body() data: CreateUploadDTO,
   ) {
     return await this.uploadsService.createUpload(data, file);
   }
