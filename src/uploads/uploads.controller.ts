@@ -2,9 +2,11 @@ import {
   Body,
   Controller,
   FileTypeValidator,
+  Get,
   MaxFileSizeValidator,
   ParseFilePipe,
   Post,
+  Query,
   UploadedFile,
   UseGuards,
   UseInterceptors,
@@ -37,5 +39,11 @@ export class UploadsController {
     @Body() data: CreateUploadDTO,
   ) {
     return await this.uploadsService.createUpload(data, file);
+  }
+
+  @Get('login')
+  @UseGuards(AuthGuard)
+  async getUserUploads(@Query('id') id: string) {
+    return await this.uploadsService.getUserUploads(Number(id));
   }
 }

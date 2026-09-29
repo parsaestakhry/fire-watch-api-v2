@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { CreateUploadDTO } from './dto/create-upload.dto.js';
 import { db } from '../db/database.js';
+import { UploadDTO } from './dto/upload.dto.js';
 
 @Injectable()
 export class UploadsService {
@@ -29,5 +30,14 @@ export class UploadsService {
     return {
       result,
     };
+  }
+
+  async getUserUploads(user_id: number) {
+    const results = (await db
+      .selectFrom('uploads')
+      .where('user_id', '=', user_id)
+      .execute()) as unknown as UploadDTO;
+
+    return results;
   }
 }
