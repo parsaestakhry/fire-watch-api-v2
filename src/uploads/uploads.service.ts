@@ -16,7 +16,7 @@ export class UploadsService {
     const result = await db
       .insertInto('uploads')
       .values({
-        upload_name: fileName,
+        upload_name: dto.upload_name,
         upload_path: uploadPath,
         user_id: Number(dto.user_id),
         created_at: new Date(),
