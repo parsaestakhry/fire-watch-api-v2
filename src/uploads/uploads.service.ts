@@ -53,5 +53,13 @@ export class UploadsService {
     return results;
   }
 
-  async getUploadStream(id: number) {}
+  async getUploadStream(id: number) {
+    const upload = await db
+      .selectFrom('uploads')
+      .selectAll()
+      .where('id', '=', id)
+      .executeTakeFirstOrThrow();
+
+    return upload;
+  }
 }

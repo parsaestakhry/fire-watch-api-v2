@@ -16,6 +16,7 @@ import {
   UseInterceptors,
   HttpStatus,
   HttpException,
+  Req,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { CreateUploadDTO } from './dto/create-upload.dto.js';
@@ -56,10 +57,8 @@ export class UploadsController {
     return await this.uploadsService.getUserUploads(Number(id));
   }
 
-  @Get(':id')
-  async streamUpload(
-    @Param('id', ParseIntPipe) id: number,
-    @Headers('range') range: string | undefined,
-    @Res() response: Response,
-  ) {}
+  @Get('/:id')
+  async streamUpload(@Param('id') id: string) {
+    return await this.uploadsService.getUploadStream(Number(id));
+  }
 }
