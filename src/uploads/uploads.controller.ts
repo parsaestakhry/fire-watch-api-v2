@@ -14,6 +14,8 @@ import {
   UploadedFile,
   UseGuards,
   UseInterceptors,
+  HttpStatus,
+  HttpException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { CreateUploadDTO } from './dto/create-upload.dto.js';
@@ -22,6 +24,7 @@ import type { Multer } from 'multer';
 import { AuthGuard } from '../auth/auth.guard.js';
 import type { Response } from 'express';
 import { createReadStream } from 'node:fs';
+import * as fs from 'fs';
 
 const MAX_SIZE = 100 * 1024 * 1024; // 10 MB
 
@@ -53,7 +56,7 @@ export class UploadsController {
     return await this.uploadsService.getUserUploads(Number(id));
   }
 
-  @Get(':id/stream')
+  @Get(':id')
   async streamUpload(
     @Param('id', ParseIntPipe) id: number,
     @Headers('range') range: string | undefined,

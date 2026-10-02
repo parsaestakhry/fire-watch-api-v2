@@ -53,37 +53,5 @@ export class UploadsService {
     return results;
   }
 
-  async getUploadStream(id: number) {
-    const upload = await db
-      .selectFrom('uploads')
-      .selectAll()
-      .where('id', '=', id)
-      .executeTakeFirst();
-
-    if (!upload) {
-      throw new NotFoundException('Upload not found');
-    }
-
-    const uploadDirectory = join(process.cwd(), 'uploads');
-    const filePath = join(uploadDirectory, basename(upload.upload_path));
-    let fileStats;
-
-    try {
-      fileStats = await stat(filePath);
-    } catch {
-      throw new NotFoundException('Uploaded file not found');
-    }
-
-    if (!fileStats.isFile()) {
-      throw new NotFoundException('Uploaded file not found');
-    }
-
-    const extension = extname(filePath).toLowerCase();
-
-    return {
-      filePath,
-      size: fileStats.size,
-      contentType: VIDEO_CONTENT_TYPES[extension] ?? 'application/octet-stream',
-    };
-  }
+  async getUploadStream(id: number) {}
 }
