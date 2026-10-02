@@ -3,10 +3,8 @@ import {
   Controller,
   FileTypeValidator,
   Get,
-  Headers,
   MaxFileSizeValidator,
   Param,
-  ParseIntPipe,
   ParseFilePipe,
   Post,
   Query,
@@ -14,18 +12,18 @@ import {
   UploadedFile,
   UseGuards,
   UseInterceptors,
-  HttpStatus,
-  HttpException,
   Req,
+  NotFoundException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { CreateUploadDTO } from './dto/create-upload.dto.js';
 import { UploadsService } from './uploads.service.js';
 import type { Multer } from 'multer';
 import { AuthGuard } from '../auth/auth.guard.js';
-import type { Response } from 'express';
-import { createReadStream } from 'node:fs';
+import type { Request, Response } from 'express';
+import { createReadStream, existsSync, statSync } from 'node:fs';
 import * as fs from 'fs';
+import { join } from 'node:path';
 
 const MAX_SIZE = 100 * 1024 * 1024; // 10 MB
 
@@ -58,7 +56,41 @@ export class UploadsController {
   }
 
   @Get('/:id')
-  async streamUpload(@Param('id') id: string) {
-    return await this.uploadsService.getUploadStream(Number(id));
+  async streamUpload(
+    @Param('id') id: string,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    const result = await this.uploadsService.getUploadStream(Number(id));
+
+    const path = join(process.cwd(), result.upload_path);
+
+    if (!existsSync(path)) {
+      throw new NotFoundException();
+    }
+
+    const { size } = statSync(path);
+    const range = req.headers.range;
+
+    if (!range) {
+      res.writeHead(200, {
+        'content-type': 'video/mp4',
+        'content-length': size,
+      });
+
+      return createReadStream(path).pipe(res);
+    }
+
+    const [s, e] = range.replace('bytes=', '').split('-');
+    const start = parseInt(s, 10);
+    const end = e ? parseInt(e, 10) : size - 1;
+
+    res.writeHead(206, {
+      'Content-Range': `bytes ${start}-${end}/${size}`,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': end - start + 1,
+      'Content-Type': 'video/mp4',
+    });
+    createReadStream(path, { start, end }).pipe(res);
   }
 }
