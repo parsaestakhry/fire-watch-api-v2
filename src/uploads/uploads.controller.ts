@@ -14,6 +14,7 @@ import {
   UseInterceptors,
   Req,
   NotFoundException,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { CreateUploadDTO } from './dto/create-upload.dto.js';
@@ -92,5 +93,10 @@ export class UploadsController {
       'Content-Type': 'video/mp4',
     });
     createReadStream(path, { start, end }).pipe(res);
+  }
+
+  @Post('process-video/:id')
+  async processVideo(@Param('id') id: string) {
+    return await this.uploadsService.processVideo(Number(id));
   }
 }

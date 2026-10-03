@@ -1,10 +1,15 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadGatewayException,
+  Injectable,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { mkdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
 import { CreateUploadDTO } from './dto/create-upload.dto.js';
 import { db } from '../db/database.js';
 import { UploadDTO } from './dto/upload.dto.js';
+import { PorcessDTO } from './dto/process.dto.js';
 
 const VIDEO_CONTENT_TYPES: Record<string, string> = {
   '.3gp': 'video/3gpp',
@@ -61,6 +66,66 @@ export class UploadsService {
       .where('id', '=', id)
       .executeTakeFirstOrThrow();
 
-    return upload as UploadDTO
+    return upload as UploadDTO;
+  }
+
+  async processVideo(id: number) {
+    const upload = await db
+      .selectFrom('uploads')
+      .select('upload_path')
+      .where('id', '=', id)
+      .executeTakeFirstOrThrow();
+
+    const pythonApiUrl = process.env.PYTHON_API_URL;
+    if (!pythonApiUrl) {
+      throw new InternalServerErrorException(
+        'PYTHON_API_URL is not configured',
+      );
+    }
+
+    const uploadFileName = basename(upload.upload_path.replace(/\\/g, '/'));
+    const inputBuffer = await readFile(join(process.cwd(), upload.upload_path));
+    const extension = extname(uploadFileName).toLowerCase();
+
+    const formData = new FormData();
+    formData.append(
+      'file',
+      new Blob([inputBuffer], {
+        type: VIDEO_CONTENT_TYPES[extension] ?? 'application/octet-stream',
+      }),
+      uploadFileName,
+    );
+
+    const response = await fetch(`${pythonApiUrl}/predict`, {
+      method: 'POST',
+      body: formData,
+    });
+
+    if (!response.ok) {
+      throw new BadGatewayException(
+        `Python video API returned status ${response.status}`,
+      );
+    }
+
+    const jobId = response.headers.get('x-job-id');
+    const resultsUrl = response.headers.get('x-results-url');
+    if (!jobId || !resultsUrl) {
+      throw new BadGatewayException('Python API response missing job headers');
+    }
+
+    // response body is the annotated MP4, not JSON
+    const outputBuffer = Buffer.from(await response.arrayBuffer());
+    const outputPath = join('uploads', `${jobId}_detected.mp4`);
+    await writeFile(join(process.cwd(), outputPath), outputBuffer);
+
+    const resultsRes = await fetch(`${pythonApiUrl}${resultsUrl}`);
+    if (!resultsRes.ok) {
+      throw new BadGatewayException(
+        `Python results API returned status ${resultsRes.status}`,
+      );
+    }
+    const results = (await resultsRes.json()) as unknown as PorcessDTO;
+
+    return results;
   }
 }
