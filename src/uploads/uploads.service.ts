@@ -9,7 +9,6 @@ import { basename, extname, join } from 'node:path';
 import { CreateUploadDTO } from './dto/create-upload.dto.js';
 import { db } from '../db/database.js';
 import { UploadDTO } from './dto/upload.dto.js';
-import { PorcessDTO } from './dto/process.dto.js';
 
 const VIDEO_CONTENT_TYPES: Record<string, string> = {
   '.3gp': 'video/3gpp',
@@ -110,6 +109,21 @@ export class UploadsService {
     const jobId = response.headers.get('x-job-id');
     const resultsUrl = response.headers.get('x-results-url');
     if (!jobId || !resultsUrl) {
+      const directResults: unknown = await response
+        .clone()
+        .json()
+        .catch(() => null);
+      if (
+        typeof directResults === 'object' &&
+        directResults !== null &&
+        'job_id' in directResults &&
+        typeof directResults.job_id === 'string' &&
+        'frames' in directResults &&
+        typeof directResults.frames === 'number'
+      ) {
+        return directResults;
+      }
+
       throw new BadGatewayException('Python API response missing job headers');
     }
 
@@ -124,7 +138,9 @@ export class UploadsService {
         `Python results API returned status ${resultsRes.status}`,
       );
     }
-    const results = (await resultsRes.json()) as unknown as PorcessDTO;
+    const results = await resultsRes.json();
+
+    console.log(results);
 
     return results;
   }
