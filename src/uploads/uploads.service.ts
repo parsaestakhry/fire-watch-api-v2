@@ -8,7 +8,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
 import { CreateUploadDTO } from './dto/create-upload.dto.js';
 import { db } from '../db/database.js';
-import { UploadDTO } from './dto/upload.dto.js';
+import { UploadDTO, UploadResult } from './dto/upload.dto.js';
 
 const VIDEO_CONTENT_TYPES: Record<string, string> = {
   '.3gp': 'video/3gpp',
@@ -138,7 +138,7 @@ export class UploadsService {
         `Python results API returned status ${resultsRes.status}`,
       );
     }
-    const results = await resultsRes.json();
+    const results = (await resultsRes.json()) as unknown as UploadResult;
 
     console.log(results);
 
