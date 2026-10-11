@@ -31,7 +31,7 @@
     "class-validator": "^0.15.1",
     "dotenv": "^18.0.3",
     "kysely": "^0.29.6",
-    "mongoose": "^9.10.4",
+    "mongoose": "^9.11.1",
     "multer": "^2.4.0",
     "pg": "^8.23.0",
     "reflect-metadata": "^0.2.2",
