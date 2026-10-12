@@ -9,6 +9,9 @@ import { basename, extname, join } from 'node:path';
 import { CreateUploadDTO } from './dto/create-upload.dto.js';
 import { db } from '../db/database.js';
 import { UploadDTO, UploadResult } from './dto/upload.dto.js';
+import { InjectConnection, InjectModel } from '@nestjs/mongoose';
+import type { Connection, Model } from 'mongoose';
+import { Ember } from '../schemas/ember.schema.js';
 
 const VIDEO_CONTENT_TYPES: Record<string, string> = {
   '.3gp': 'video/3gpp',
@@ -24,6 +27,7 @@ const VIDEO_CONTENT_TYPES: Record<string, string> = {
 
 @Injectable()
 export class UploadsService {
+  constructor(@InjectModel(Ember.name) private emberModel: Model<Ember>) {}
   async createUpload(dto: CreateUploadDTO, file: Express.Multer.File) {
     const fileName = `${randomUUID()}${extname(file.originalname)}`;
     const uploadPath = join('uploads', fileName);
@@ -71,7 +75,7 @@ export class UploadsService {
   async processVideo(id: number) {
     const upload = await db
       .selectFrom('uploads')
-      .select('upload_path')
+      .select(['upload_path', 'upload_name'])
       .where('id', '=', id)
       .executeTakeFirstOrThrow();
 
@@ -121,7 +125,10 @@ export class UploadsService {
         'frames' in directResults &&
         typeof directResults.frames === 'number'
       ) {
-        return directResults;
+        return this.emberModel.create({
+          ...(directResults as UploadResult),
+          upload_name: upload.upload_name,
+        });
       }
 
       throw new BadGatewayException('Python API response missing job headers');
@@ -140,8 +147,9 @@ export class UploadsService {
     }
     const results = (await resultsRes.json()) as unknown as UploadResult;
 
-    console.log(results);
-
-    return results;
+    return this.emberModel.create({
+      ...results,
+      upload_name: upload.upload_name,
+    });
   }
 }
