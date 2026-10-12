@@ -7,7 +7,12 @@ import { UploadsModule } from './uploads/uploads.module.js';
 import { MongooseModule } from '@nestjs/mongoose';
 
 @Module({
-  imports: [AuthModule, UsersModule, UploadsModule, MongooseModule.forRoot(`mongodb://localhost:27017/ember_db`)],
+  imports: [
+    AuthModule,
+    UsersModule,
+    UploadsModule,
+    MongooseModule.forRoot('mongodb://localhost:27017/ember_db'),
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
