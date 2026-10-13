@@ -179,9 +179,7 @@ export class UploadsService {
   }
 
   async getUploadJobs(upload_name: string) {
-    const jobs = await this.emberModel.find({
-      upload_name: upload_name,
-    });
+    const jobs = await this.emberModel.find({ upload_name }).sort({ _id: -1 });
 
     return jobs;
   }
