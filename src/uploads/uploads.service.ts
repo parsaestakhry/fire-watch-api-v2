@@ -2,6 +2,7 @@ import {
   BadGatewayException,
   Injectable,
   InternalServerErrorException,
+  NotFoundException,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -151,5 +152,37 @@ export class UploadsService {
       ...results,
       upload_name: upload.upload_name,
     });
+  }
+
+  async returnProcessedVideo(job_id: string): Promise<Buffer> {
+    const pythonApiUrl = process.env.PYTHON_API_URL;
+    if (!pythonApiUrl) {
+      throw new InternalServerErrorException(
+        'PYTHON_API_URL is not configured',
+      );
+    }
+
+    const response = await fetch(
+      `${pythonApiUrl.replace(/\/+$/, '')}/video/${encodeURIComponent(job_id)}`,
+    );
+
+    if (response.status === 404) {
+      throw new NotFoundException('Processed video not found');
+    }
+    if (!response.ok) {
+      throw new BadGatewayException(
+        `Python video API returned status ${response.status}`,
+      );
+    }
+
+    return Buffer.from(await response.arrayBuffer());
+  }
+
+  async getUploadJobs(upload_name: string) {
+    const jobs = await this.emberModel.find({
+      upload_name: upload_name,
+    });
+
+    return jobs;
   }
 }

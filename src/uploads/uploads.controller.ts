@@ -99,4 +99,23 @@ export class UploadsController {
   async processVideo(@Param('id') id: string) {
     return await this.uploadsService.processVideo(Number(id));
   }
+
+  @Get('processed-video/:job_id')
+  async returnProcessedVideo(
+    @Param('job_id') jobId: string,
+    @Res() res: Response,
+  ) {
+    const video = await this.uploadsService.returnProcessedVideo(jobId);
+    res.set({
+      'Content-Type': 'video/mp4',
+      'Content-Disposition': `inline; filename="${jobId}_annotated.mp4"`,
+      'Content-Length': video.length,
+    });
+    return res.send(video);
+  }
+
+  @Get('/get-upload-jobs/:upload_name')
+  async getUploadJobs(@Param('upload_name') upload_name: string) {
+    return await this.uploadsService.getUploadJobs(upload_name);
+  }
 }
