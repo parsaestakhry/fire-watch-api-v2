@@ -5,6 +5,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
 import { UploadsModule } from './uploads/uploads.module.js';
 import { MongooseModule } from '@nestjs/mongoose';
+import { AlertsModule } from './alerts/alerts.module.js';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { MongooseModule } from '@nestjs/mongoose';
     MongooseModule.forRoot(
       process.env.MONGODB_URI ?? 'mongodb://localhost:27017/ember_db',
     ),
+    AlertsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
