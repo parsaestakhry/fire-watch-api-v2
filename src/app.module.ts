@@ -11,7 +11,9 @@ import { MongooseModule } from '@nestjs/mongoose';
     AuthModule,
     UsersModule,
     UploadsModule,
-    MongooseModule.forRoot('mongodb://localhost:27017/ember_db'),
+    MongooseModule.forRoot(
+      process.env.MONGODB_URI ?? 'mongodb://localhost:27017/ember_db',
+    ),
   ],
   controllers: [AppController],
   providers: [AppService],
