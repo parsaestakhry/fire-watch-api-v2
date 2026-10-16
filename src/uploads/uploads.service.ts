@@ -13,6 +13,7 @@ import { UploadDTO, UploadResult } from './dto/upload.dto.js';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import type { Connection, Model } from 'mongoose';
 import { Ember } from '../schemas/ember.schema.js';
+import { AlertsService } from '../alerts/alerts.service.js';
 
 const VIDEO_CONTENT_TYPES: Record<string, string> = {
   '.3gp': 'video/3gpp',
@@ -28,7 +29,10 @@ const VIDEO_CONTENT_TYPES: Record<string, string> = {
 
 @Injectable()
 export class UploadsService {
-  constructor(@InjectModel(Ember.name) private emberModel: Model<Ember>) {}
+  constructor(
+    @InjectModel(Ember.name) private emberModel: Model<Ember>,
+    alertsService: AlertsService,
+  ) {}
   async createUpload(dto: CreateUploadDTO, file: Express.Multer.File) {
     const fileName = `${randomUUID()}${extname(file.originalname)}`;
     const uploadPath = join('uploads', fileName);

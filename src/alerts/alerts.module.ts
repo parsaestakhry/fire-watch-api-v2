@@ -4,6 +4,7 @@ import { AlertsController } from './alerts.controller.js';
 
 @Module({
   providers: [AlertsService],
-  controllers: [AlertsController]
+  controllers: [AlertsController],
+  exports: [AlertsService],
 })
 export class AlertsModule {}
