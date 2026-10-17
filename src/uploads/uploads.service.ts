@@ -130,6 +130,7 @@ export class UploadsService {
         'frames' in directResults &&
         typeof directResults.frames === 'number'
       ) {
+        await this.saveJob(directResults.job_id, id);
         return this.emberModel.create({
           ...(directResults as UploadResult),
           upload_name: upload.upload_name,
@@ -152,10 +153,20 @@ export class UploadsService {
     }
     const results = (await resultsRes.json()) as unknown as UploadResult;
 
+    await this.saveJob(results.job_id, id);
+
     return this.emberModel.create({
       ...results,
       upload_name: upload.upload_name,
     });
+  }
+
+  private async saveJob(jobId: string, uploadId: number) {
+    return db
+      .insertInto('jobs')
+      .values({ job_id: jobId, upload_id: uploadId })
+      .returningAll()
+      .executeTakeFirstOrThrow();
   }
 
   async returnProcessedVideo(job_id: string): Promise<Buffer> {
@@ -183,8 +194,15 @@ export class UploadsService {
   }
 
   async getUploadJobs(upload_name: string) {
-    const jobs = await this.emberModel.find({ upload_name }).sort({ _id: -1 });
+    const jobs = await db
+      .selectFrom('jobs')
+      .innerJoin('uploads', 'uploads.id', 'jobs.upload_id')
+      .select('jobs.job_id')
+      .where('uploads.upload_name', '=', upload_name)
+      .execute();
 
-    return jobs;
+    return this.emberModel
+      .find({ upload_name, job_id: { $in: jobs.map((job) => job.job_id) } })
+      .sort({ _id: -1 });
   }
 }
