@@ -29,7 +29,7 @@ export interface Detections {
 }
 
 export interface Jobs {
-  id: number;
+  id: Generated<number>;
   job_id: string;
   upload_id: number;
 }
