@@ -20,6 +20,20 @@ export interface Alerts {
   upload_name: string;
 }
 
+export interface Detections {
+  accuracy: number;
+  detection_date: Timestamp;
+  id: number;
+  result: string;
+  upload_id: number;
+}
+
+export interface Jobs {
+  id: number;
+  job_id: string;
+  upload_id: number;
+}
+
 export interface Uploads {
   created_at: Timestamp;
   id: Generated<number>;
@@ -42,6 +56,8 @@ export interface User {
 
 export interface DB {
   alerts: Alerts;
+  detections: Detections;
+  jobs: Jobs;
   uploads: Uploads;
   user: User;
 }
