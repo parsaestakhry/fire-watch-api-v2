@@ -52,17 +52,17 @@ export class UploadsController {
 
   @Get('get-uploads')
   @UseGuards(AuthGuard)
-  async getUserUploads(@Query('id') id: string) {
-    return await this.uploadsService.getUserUploads(Number(id));
+  async getUserUploads(@Query('id', ParseIntPipe) id: number) {
+    return await this.uploadsService.getUserUploads(id);
   }
 
   @Get('/:id')
   async streamUpload(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Req() req: Request,
     @Res() res: Response,
   ) {
-    const result = await this.uploadsService.getUploadStream(Number(id));
+    const result = await this.uploadsService.getUploadStream(id);
 
     const path = join(process.cwd(), result.upload_path);
 
@@ -96,8 +96,8 @@ export class UploadsController {
   }
 
   @Post('process-video/:id')
-  async processVideo(@Param('id') id: string) {
-    return await this.uploadsService.processVideo(Number(id));
+  async processVideo(@Param('id', ParseIntPipe) id: number) {
+    return await this.uploadsService.processVideo(id);
   }
 
   @Get('processed-video/:job_id')
@@ -114,8 +114,9 @@ export class UploadsController {
     return res.send(video);
   }
 
-  @Get('/get-upload-jobs/:upload_name')
-  async getUploadJobs(@Param('upload_name') upload_name: string) {
-    return await this.uploadsService.getUploadJobs(upload_name);
+  @Get('/get-upload-jobs/:id')
+  async getUploadJobs(@Param('id', ParseIntPipe) id: number) {
+    console.log('hello');
+    return await this.uploadsService.getUploadJobs(id);
   }
 }

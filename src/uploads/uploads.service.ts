@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   BadGatewayException,
   Injectable,
   InternalServerErrorException,
@@ -34,6 +35,11 @@ export class UploadsService {
     alertsService: AlertsService,
   ) {}
   async createUpload(dto: CreateUploadDTO, file: Express.Multer.File) {
+    const userId = Number(dto.user_id);
+    if (!Number.isSafeInteger(userId)) {
+      throw new BadRequestException('user_id must be an integer');
+    }
+
     const fileName = `${randomUUID()}${extname(file.originalname)}`;
     const uploadPath = join('uploads', fileName);
     const uploadDirectory = join(process.cwd(), 'uploads');
@@ -43,7 +49,7 @@ export class UploadsService {
       .values({
         upload_name: dto.upload_name,
         upload_path: uploadPath,
-        user_id: Number(dto.user_id),
+        user_id: userId,
         created_at: new Date(),
       })
       .returningAll()
@@ -224,16 +230,18 @@ export class UploadsService {
     return Buffer.from(await response.arrayBuffer());
   }
 
-  async getUploadJobs(upload_name: string) {
+  async getUploadJobs(upload_id: number) {
     const jobs = await db
       .selectFrom('jobs')
-      .innerJoin('uploads', 'uploads.id', 'jobs.upload_id')
-      .select('jobs.job_id')
-      .where('uploads.upload_name', '=', upload_name)
+      .select('job_id')
+      .where('upload_id', '=', upload_id)
       .execute();
 
-    return this.emberModel
-      .find({ upload_name, job_id: { $in: jobs.map((job) => job.job_id) } })
-      .sort({ _id: -1 });
+    const jobIds = jobs.map((job) => String(job.job_id).replace(/-/g, ''));
+
+    return await this.emberModel
+      .find({ job_id: { $in: jobIds } })
+      .sort({ _id: -1 })
+      .exec();
   }
 }
