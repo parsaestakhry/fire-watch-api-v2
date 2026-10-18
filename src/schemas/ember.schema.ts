@@ -6,7 +6,13 @@ export type EmberDocument = HydratedDocument<Ember>;
 @Schema()
 export class Ember {
   @Prop()
+  upload_id: number;
+
+  @Prop()
   upload_name: string;
+
+  @Prop()
+  file_name: string;
 
   @Prop()
   job_id: string;

@@ -64,7 +64,30 @@ export class UploadsService {
       .where('user_id', '=', user_id)
       .execute();
 
-    return results;
+    if (results.length === 0) {
+      return results;
+    }
+
+    const uploadIds = results.map((upload) => upload.id);
+    const jobs = await db
+      .selectFrom('jobs')
+      .select(['job_id', 'upload_id'])
+      .where('upload_id', 'in', uploadIds)
+      .execute();
+    const jobIds = jobs.map((job) => job.job_id);
+    const emberResults = jobIds.length
+      ? await this.emberModel.find({ job_id: { $in: jobIds } }).exec()
+      : [];
+    const resultsByJobId = new Map(
+      emberResults.map((emberResult) => [emberResult.job_id, emberResult]),
+    );
+
+    return results.map((upload) => ({
+      ...upload,
+      jobs: jobs
+        .filter((job) => job.upload_id === upload.id)
+        .map((job) => resultsByJobId.get(job.job_id) ?? { job_id: job.job_id }),
+    }));
   }
 
   async getUploadStream(id: number) {
@@ -133,7 +156,9 @@ export class UploadsService {
         await this.saveJob(directResults.job_id, id);
         return await this.emberModel.create({
           ...(directResults as UploadResult),
+          upload_id: id,
           upload_name: upload.upload_name,
+          file_name: uploadFileName,
         });
       }
 
@@ -159,7 +184,9 @@ export class UploadsService {
 
     return await this.emberModel.create({
       ...results,
+      upload_id: id,
       upload_name: upload.upload_name,
+      file_name: uploadFileName,
     });
   }
 
