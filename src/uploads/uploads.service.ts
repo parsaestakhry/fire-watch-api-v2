@@ -131,7 +131,7 @@ export class UploadsService {
         typeof directResults.frames === 'number'
       ) {
         await this.saveJob(directResults.job_id, id);
-        return this.emberModel.create({
+        return await this.emberModel.create({
           ...(directResults as UploadResult),
           upload_name: upload.upload_name,
         });
@@ -145,7 +145,7 @@ export class UploadsService {
     const outputPath = join('uploads', `${jobId}_detected.mp4`);
     await writeFile(join(process.cwd(), outputPath), outputBuffer);
 
-    const resultsRes = await fetch(`${pythonApiUrl}${resultsUrl}`);
+    const resultsRes = await fetch(new URL(resultsUrl, pythonApiUrl));
     if (!resultsRes.ok) {
       throw new BadGatewayException(
         `Python results API returned status ${resultsRes.status}`,
@@ -153,9 +153,11 @@ export class UploadsService {
     }
     const results = (await resultsRes.json()) as unknown as UploadResult;
 
+    console.log(results);
+
     await this.saveJob(results.job_id, id);
 
-    return this.emberModel.create({
+    return await this.emberModel.create({
       ...results,
       upload_name: upload.upload_name,
     });
@@ -168,6 +170,8 @@ export class UploadsService {
       .returningAll()
       .executeTakeFirstOrThrow();
   }
+
+  private async saveAlert() {}
 
   async returnProcessedVideo(job_id: string): Promise<Buffer> {
     const pythonApiUrl = process.env.PYTHON_API_URL;
