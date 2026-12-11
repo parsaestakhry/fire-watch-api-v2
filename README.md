@@ -1,114 +1,111 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+<div align="center">
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+# 🔥 Ember API: Fire Watch Backend
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+**The NestJS + TypeScript backend of Ember. It handles authentication, video uploads, streaming and the orchestration of smoke and fire detection jobs on a Python YOLO service.**
 
-## Description
+![NestJS](https://img.shields.io/badge/NestJS-E0234E?logo=nestjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Kysely](https://img.shields.io/badge/Kysely-type--safe%20SQL-2F5D8C)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT-auth-000000?logo=jsonwebtokens&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-6E9F18?logo=vitest&logoColor=white)
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+Part of **Ember (Fire Watch)** · [AI service](https://github.com/parsaestakhry/Smoke-Fire-Detection) · [Web client](https://github.com/parsaestakhry/fire-watch-client)
 
-## Project setup
+</div>
 
-```bash
-$ npm install
+---
+
+## Overview
+
+Ember lets users upload videos and find out whether they contain smoke or fire. This API is the central piece that connects the web client to the AI model:
+
+```mermaid
+flowchart LR
+    C[Next.js client] -- REST + JWT --> A[NestJS API]
+    A -- users, uploads, jobs, alerts --> P[(PostgreSQL)]
+    A -- detection results --> M[(MongoDB)]
+    A -- POST /predict --> Y[Python YOLO26n service]
+    Y -- annotated video + summary --> A
 ```
 
-## Compile and run the project
+## Features
+
+- 🔐 **Authentication**: registration and login with **bcrypt**-hashed passwords; **JWT** access tokens plus **refresh tokens** that are rotated and stored only as hashes.
+- 📤 **Video uploads**: Multer handles multipart uploads; files get UUID names and their metadata is stored in PostgreSQL.
+- 📺 **Streaming with HTTP range requests**: `206 Partial Content` responses let the browser seek through long videos without downloading them first.
+- 🤖 **Detection job orchestration**: forwards a stored video to the [Python AI service](https://github.com/parsaestakhry/Smoke-Fire-Detection), records the job and saves the result (top class, confidence, frames) in MongoDB.
+- 🚨 **Alerts module**: an `alerts` table and service for recording fire and smoke events (top class, confidence, time). It isn't connected to the processing flow yet.
+- 🧱 **Type-safe SQL**: queries are written with **Kysely** against a typed schema (`src/db/db.d.ts`).
+
+## API
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `POST` | `/auth/register` | Create an account |
+| `POST` | `/auth/login` | Sign in and receive access and refresh tokens |
+| `POST` | `/auth/refresh` | Exchange a refresh token for a new token pair |
+| `GET` | `/users/verify` | Check the current access token |
+| `POST` | `/uploads/upload` | Upload a video (`multipart/form-data`) |
+| `GET` | `/uploads/get-uploads` | List the user's uploads with their detection jobs |
+| `GET` | `/uploads/:id` | Stream an uploaded video (supports `Range`) |
+| `POST` | `/uploads/process-video/:id` | Run smoke and fire detection on an upload |
+| `GET` | `/uploads/processed-video/:job_id` | Stream the annotated result video |
+| `GET` | `/uploads/get-upload-jobs/:id` | Detection jobs for one upload |
+
+## Getting started
+
+Requirements: Node.js 20+, PostgreSQL, MongoDB, and the [AI service](https://github.com/parsaestakhry/Smoke-Fire-Detection) running.
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+git clone https://github.com/parsaestakhry/fire-watch-api-v2.git
+cd fire-watch-api-v2
+npm install
+cp .env.example .env      # then fill in your values
+npm run start:dev
 ```
 
-## Run tests
+### Environment variables
 
-```bash
-# unit tests
-$ npm run test
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | API port (default `8000`) |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` / `DATABASE_URL` | PostgreSQL connection |
+| `JWT_SECRET` | Secret used to sign tokens; use a long random value |
+| `MONGODB_URI` | MongoDB connection for detection results |
+| `PYTHON_API_URL` | Base URL of the AI service, e.g. `http://localhost:9000` |
 
-# e2e tests
-$ npm run test:e2e
+### Database
 
-# test coverage
-$ npm run test:cov
+PostgreSQL tables: `user`, `uploads`, `jobs`, `alerts`, `detections`. The column types are listed in [`src/db/db.d.ts`](src/db/db.d.ts). Detection results are stored in the MongoDB collection defined in [`src/schemas/ember.schema.ts`](src/schemas/ember.schema.ts).
+
+### Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run start:dev` | Start in watch mode |
+| `npm run build` | Compile to `dist/` |
+| `npm run start:prod` | Run the compiled build |
+| `npm test` | Unit tests (Vitest) |
+| `npm run test:e2e` | End-to-end tests |
+| `npm run lint` | Lint with oxlint |
+
+## Project structure
+
+```
+src/
+├── auth/       # register, login, refresh tokens, JWT guard
+├── users/      # user lookup and token verification
+├── uploads/    # upload, range streaming, detection jobs
+├── alerts/     # fire and smoke alerts
+├── schemas/    # MongoDB schema for detection results
+├── db/         # Kysely database and typed schema
+└── main.ts
 ```
 
-## Deployment
+## Author
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observer](https://observer.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+**Parsa Estakhri**: M.Sc. Embedded Systems Engineering, University of Freiburg
+[GitHub](https://github.com/parsaestakhry) · [LinkedIn](https://www.linkedin.com/in/parsa-estakhri)
